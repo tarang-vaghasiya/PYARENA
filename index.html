@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyArena — Python Coding Portal</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0d1424;
+      --bg-hover: #1e293b;
+      --border: #243047;
+      --border-strong: #334155;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --green: #10b981;
+      --green-hover: #059669;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --code-bg: #0b101d;
+      --code-gutter: #0f1626;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 10px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-hover: #e2e8f0;
+      --border: #dbe2ea;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --green: #059669;
+      --green-hover: #047857;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #f8fafc;
+      --code-gutter: #f1f5f9;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .badge-easy { background: var(--green-soft); color: var(--green); }
+    .badge-medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-hard { background: var(--red-soft); color: var(--red); }
+    .badge-neutral { background: var(--bg-hover); color: var(--text-secondary); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: var(--green-hover); border-color: var(--green-hover); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: var(--red); }
+    .btn-danger:hover:not(:disabled) { background: var(--red); color: #ffffff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .topbar {
+      height: 50px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid; place-items: center; color: #fff;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    /* Login */
+    .login-shell {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+        var(--bg-app);
+    }
+    .login-card {
+      width: 100%; max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    .login-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .step-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .step-pill { padding: 3px 9px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); font-weight: 600; }
+    .step-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .login-title { margin: 0 0 6px; font-size: 21px; font-weight: 700; }
+    .login-subtitle { margin: 0 0 22px; color: var(--text-secondary); font-size: 13.5px; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .role-card {
+      background: var(--bg-elevated); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 18px 14px; text-align: left;
+      cursor: pointer; transition: all 0.16s ease; color: var(--text-primary);
+    }
+    .role-card:hover { border-color: var(--accent); background: var(--bg-hover); transform: translateY(-1px); }
+    .role-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .role-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 18px; margin-bottom: 10px;
+    }
+    .role-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .role-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--text-primary); font-size: 13.5px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .password-wrap { position: relative; }
+    .password-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 12px; padding: 4px 6px;
+    }
+    .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; border: 1px solid transparent; }
+    .alert-error { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: var(--red); }
+    .alert-success { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.35); color: var(--green); }
+
+    /* Student Split Workspace */
+    .workspace-root { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .split-main { flex: 1; display: flex; min-height: 0; padding: 8px; }
+    .pane-left {
+      width: 44%; min-width: 280px; max-width: 72%;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pane-right { flex: 1; min-width: 320px; display: flex; flex-direction: column; min-height: 0; }
+    .pane-right-top {
+      height: 62%; min-height: 180px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pane-right-bottom {
+      flex: 1; min-height: 140px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .resizer-v { width: 8px; cursor: col-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .resizer-v::after { content: ""; width: 3px; height: 36px; border-radius: 99px; background: var(--border); }
+    .resizer-v:hover::after { background: var(--accent); }
+    .resizer-h { height: 8px; cursor: row-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .resizer-h::after { content: ""; height: 3px; width: 36px; border-radius: 99px; background: var(--border); }
+    .resizer-h:hover::after { background: var(--accent); }
+
+    .pane-header {
+      height: 40px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; gap: 8px; flex-shrink: 0;
+    }
+    .tabs { display: flex; align-items: center; gap: 4px; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 6px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .pane-body { flex: 1; overflow-y: auto; padding: 16px 18px; min-height: 0; }
+
+    .problem-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .problem-title { margin: 0; font-size: 19px; font-weight: 700; }
+    .problem-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .problem-section { margin-bottom: 18px; }
+    .problem-section h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+    .problem-prose { white-space: pre-wrap; color: var(--text-primary); font-size: 13.8px; line-height: 1.65; }
+    .problem-prose code {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 5px; font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .code-block {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px;
+      font-family: var(--font-mono); font-size: 12.5px;
+      white-space: pre-wrap; overflow-x: auto; margin: 0; color: var(--text-primary);
+    }
+
+    /* Python Editor */
+    .py-editor-wrap { flex: 1; display: flex; min-height: 0; background: var(--code-bg); position: relative; overflow: hidden; }
+    .py-gutter {
+      width: 48px; background: var(--code-gutter); border-right: 1px solid var(--border);
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
+      padding: 12px 8px 12px 0; text-align: right; user-select: none; overflow: hidden; flex-shrink: 0;
+    }
+    .py-editor-stage { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+    .py-highlight, .py-textarea {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 14px;
+      border: none; outline: none; font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
+      tab-size: 4; white-space: pre; overflow: auto; box-sizing: border-box;
+    }
+    .py-highlight { pointer-events: none; color: var(--text-primary); z-index: 1; }
+    .py-textarea { background: transparent; color: transparent; caret-color: var(--text-primary); resize: none; z-index: 2; }
+    .py-textarea::selection { background: rgba(99, 102, 241, 0.35); }
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-bi { color: #38bdf8; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #64748b; font-style: italic; }
+    [data-theme="light"] .tok-kw { color: #7c3aed; }
+    [data-theme="light"] .tok-bi { color: #0284c7; }
+    [data-theme="light"] .tok-str { color: #059669; }
+    [data-theme="light"] .tok-num { color: #d97706; }
+
+    /* Output Area */
+    .verdict-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 12px;
+      border: 1px solid var(--border); gap: 10px;
+    }
+    .verdict-accepted { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .verdict-error { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
+    .verdict-warn { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); color: var(--amber); }
+
+    .case-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .case-pill {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .case-pill.active { border-color: var(--accent); color: var(--text-primary); background: var(--accent-soft); }
+    .dot-pass { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .dot-fail { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+
+    .io-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .io-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .io-pre { margin: 0; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); z-index: 50; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer-panel {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 360px; max-width: 92vw;
+      background: var(--bg-surface); border-right: 1px solid var(--border);
+      z-index: 51; display: flex; flex-direction: column; box-shadow: var(--shadow);
+      transform: translateX(-100%); transition: transform 0.2s ease;
+    }
+    .drawer-panel.open { transform: translateX(0); }
+    .problem-list-item {
+      width: 100%; text-align: left; background: var(--bg-elevated);
+      border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px;
+      margin-bottom: 8px; cursor: pointer; color: var(--text-primary);
+    }
+    .problem-list-item:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .problem-list-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Sir Dashboard */
+    .sir-container { max-width: 1220px; margin: 0 auto; padding: 20px 18px 40px; }
+    .sir-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .sir-tab {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-secondary); font-weight: 600; cursor: pointer;
+    }
+    .sir-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tc-row { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; }
+    table.data-table th, table.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    table.data-table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-elevated); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 760px; max-height: 88vh; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: 14px; display: flex;
+      flex-direction: column; overflow: hidden; box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 900px) {
+      .split-main { flex-direction: column; overflow-y: auto; }
+      .pane-left, .pane-right { width: 100% !important; max-width: 100%; min-height: 360px; }
+      .resizer-v, .resizer-h { display: none; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== VIEW 1: TWO-PHASE LOGIN ==================== -->
+  <div id="view-login" class="login-shell" style="display:none;">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand">
+          <div class="brand-logo">Py</div>
+          <span>PyArena</span>
+        </div>
+        <div class="step-indicator">
+          <span class="step-pill active" id="step-pill-1">1. Role</span>
+          <span>&rarr;</span>
+          <span class="step-pill" id="step-pill-2">2. Sign In</span>
+        </div>
+      </div>
+
+      <!-- Phase 1: Role Selection -->
+      <div id="phase-1">
+        <h1 class="login-title">Choose your portal</h1>
+        <p class="login-subtitle">Select whether you are signing in as a Student or as Sir (Instructor).</p>
+        <div class="role-grid">
+          <button type="button" class="role-card selected" data-role="student">
+            <div class="role-icon">&#128187;</div>
+            <div class="role-name">Student</div>
+            <div class="role-desc">Solve Python challenges, run tests, and submit code.</div>
+          </button>
+          <button type="button" class="role-card" data-role="sir">
+            <div class="role-icon">&#127891;</div>
+            <div class="role-name">Sir (Instructor)</div>
+            <div class="role-desc">Push new Python questions, manage test cases, review submissions.</div>
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%; padding:10px 14px;" id="btn-next-phase">
+          Continue as Student &rarr;
+        </button>
+      </div>
+
+      <!-- Phase 2: Credentials -->
+      <form id="phase-2" style="display:none;" autocomplete="off">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <span class="badge badge-accent" id="selected-role-badge">Student Portal</span>
+          <button type="button" class="btn btn-sm" id="btn-back-phase">&larr; Change Role</button>
+        </div>
+        <h1 class="login-title" id="phase2-title">Student Sign In</h1>
+        <p class="login-subtitle">Enter your portal username and password to continue.</p>
+        <div id="login-error" class="alert alert-error" style="display:none;"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-username">Username</label>
+          <input class="form-control" type="text" id="login-username" placeholder="Enter username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="password-wrap">
+            <input class="form-control" type="password" id="login-password" placeholder="Enter password" required />
+            <button type="button" class="password-toggle" id="toggle-pwd">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px 14px; margin-top:6px;">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 2: STUDENT SPLIT WORKSPACE ==================== -->
+  <div id="view-student" class="workspace-root" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-logo">Py</div>
+          <span>PyArena</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-open-drawer">&#9776; Problems</button>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn btn-sm" id="btn-prev-q" title="Previous Problem">&lsaquo;</button>
+          <button type="button" class="btn btn-sm" id="btn-next-q" title="Next Problem">&rsaquo;</button>
+        </div>
+        <span class="badge badge-neutral" id="progress-badge">Solved 0 / 0</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-sm theme-toggle-btn">Theme</button>
+        <div class="user-pill">
+          <span class="user-dot"></span>
+          <span id="stu-username-label">abc</span>
+        </div>
+        <button type="button" class="btn btn-sm logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <main class="split-main" id="split-main">
+      <!-- LEFT: Problem Statement -->
+      <section class="pane-left" id="pane-left">
+        <div class="pane-header">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-left-tab="description">Description</button>
+            <button type="button" class="tab-btn" data-left-tab="submissions">Submissions</button>
+          </div>
+          <span class="badge badge-neutral" id="problem-mode-badge">Python 3</span>
+        </div>
+
+        <div class="pane-body" id="left-tab-description">
+          <div class="problem-title-row">
+            <h2 class="problem-title" id="prob-title">Loading...</h2>
+            <span class="badge badge-easy" id="prob-diff">Easy</span>
+          </div>
+          <div class="problem-meta">
+            <span class="badge badge-neutral" id="prob-topic">Python</span>
+            <span class="badge badge-neutral" id="prob-status">Unsolved</span>
+          </div>
+          <div class="problem-section">
+            <h4>Problem Statement</h4>
+            <div class="problem-prose" id="prob-desc"></div>
+          </div>
+          <div class="problem-section" id="prob-examples-wrap">
+            <h4>Examples</h4>
+            <pre class="code-block" id="prob-examples"></pre>
+          </div>
+          <div class="problem-section" id="prob-constraints-wrap">
+            <h4>Constraints</h4>
+            <pre class="code-block" id="prob-constraints"></pre>
+          </div>
+        </div>
+
+        <div class="pane-body" id="left-tab-submissions" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-size:14px;">Your Submissions for This Problem</strong>
+          </div>
+          <div id="submissions-list"></div>
+        </div>
+      </section>
+
+      <div class="resizer-v" id="resizer-v" title="Drag to resize"></div>
+
+      <!-- RIGHT: Upper IDE + Lower Output Area -->
+      <section class="pane-right" id="pane-right">
+        <div class="pane-right-top" id="pane-right-top">
+          <div class="pane-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:13px;">Python 3 IDE</strong>
+              <span class="badge badge-neutral" id="entry-fn-badge" style="display:none;"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-sm" id="btn-reset-code">Reset</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-run-code" title="Ctrl + Enter">&#9654; Run</button>
+              <button type="button" class="btn btn-sm btn-success" id="btn-submit-code">Submit</button>
+            </div>
+          </div>
+          <div id="student-editor-mount" style="flex:1; min-height:0; display:flex;"></div>
+        </div>
+
+        <div class="resizer-h" id="resizer-h" title="Drag to resize"></div>
+
+        <div class="pane-right-bottom" id="pane-right-bottom">
+          <div class="pane-header">
+            <div class="tabs">
+              <button type="button" class="tab-btn active" data-out-tab="result">Test Result</button>
+              <button type="button" class="tab-btn" data-out-tab="samples">Sample Cases</button>
+              <button type="button" class="tab-btn" data-out-tab="console">Custom Console</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge badge-neutral" id="py-engine-status">Python Engine: Standby</span>
+              <span style="font-size:12px; color:var(--text-muted);" id="out-runtime-label">Ready</span>
+            </div>
+          </div>
+
+          <div class="pane-body" id="out-tab-result">
+            <div style="color:var(--text-muted); font-size:13px;">
+              Click <strong>Run</strong> (or <code>Ctrl+Enter</code>) to test against sample cases, or <strong>Submit</strong> to evaluate all test cases.
+            </div>
+          </div>
+
+          <div class="pane-body" id="out-tab-samples" style="display:none;">
+            <div id="sample-cases-view"></div>
+          </div>
+
+          <div class="pane-body" id="out-tab-console" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="custom-stdin">Custom Standard Input (stdin)</label>
+              <textarea class="form-control" id="custom-stdin" style="min-height:66px; font-family:var(--font-mono);" placeholder="Enter stdin lines here (optional)..."></textarea>
+            </div>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-run-custom">Run Script with Custom Input</button>
+            </div>
+            <div id="custom-console-output"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="drawer-panel" id="drawer-panel">
+      <div class="pane-header" style="height:50px;">
+        <strong>Python Problems</strong>
+        <button type="button" class="btn btn-sm" id="btn-close-drawer">&times;</button>
+      </div>
+      <div style="padding:10px 12px; border-bottom:1px solid var(--border);">
+        <input type="text" class="form-control" id="drawer-search" placeholder="Search questions..." />
+      </div>
+      <div class="pane-body" id="drawer-list" style="padding:12px;"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== VIEW 3: SIR CONSOLE ==================== -->
+  <div id="view-sir" style="display:none; min-height:100vh;">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-logo">Py</div>
+          <span>PyArena</span>
+        </div>
+        <span class="badge badge-accent">Sir Console</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-sm theme-toggle-btn">Theme</button>
+        <div class="user-pill">
+          <span class="user-dot"></span>
+          <span id="sir-username-label">admin</span>
+        </div>
+        <button type="button" class="btn btn-sm logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <main class="sir-container">
+      <div class="sir-tabs">
+        <button type="button" class="sir-tab active" data-sir-tab="push">Push Question</button>
+        <button type="button" class="sir-tab" data-sir-tab="manage">Manage Questions</button>
+        <button type="button" class="sir-tab" data-sir-tab="submissions">Student Submissions</button>
+      </div>
+
+      <section id="sir-tab-push">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="margin:0; font-size:18px;" id="form-heading">Push New Python Question</h2>
+              <p style="margin:4px 0 0; color:var(--text-secondary); font-size:13px;">
+                Questions pushed here appear immediately in the Student portal.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-cancel-edit" style="display:none;">Cancel Edit &amp; Create New</button>
+          </div>
+          <div id="push-alert" class="alert" style="display:none;"></div>
+
+          <form id="question-form">
+            <input type="hidden" id="q-edit-id" value="" />
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="q-title">Question Title *</label>
+                <input class="form-control" type="text" id="q-title" placeholder="e.g. Two Sum" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="q-difficulty">Difficulty *</label>
+                <select class="form-control" id="q-difficulty">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="q-topic">Topic / Tag</label>
+                <input class="form-control" type="text" id="q-topic" value="Python" placeholder="e.g. Lists, Strings" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="q-eval-mode">Evaluation Mode *</label>
+                <select class="form-control" id="q-eval-mode">
+                  <option value="function">Function Return Mode (LeetCode style)</option>
+                  <option value="stdin">Standard I/O Mode (input() / print())</option>
+                </select>
+              </div>
+              <div class="form-group" id="entry-fn-group">
+                <label class="form-label" for="q-entry-fn">Entry Function Name *</label>
+                <input class="form-control" type="text" id="q-entry-fn" value="solve" placeholder="e.g. solve or two_sum" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="q-desc">Problem Statement *</label>
+              <textarea class="form-control" id="q-desc" style="min-height:105px;" placeholder="Describe the Python problem clearly. Use `backticks` for inline code." required></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="q-examples">Examples</label>
+                <textarea class="form-control" id="q-examples" style="min-height:90px; font-family:var(--font-mono);" placeholder="Example 1:&#10;Input: ...&#10;Output: ..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="q-constraints">Constraints</label>
+                <textarea class="form-control" id="q-constraints" style="min-height:90px; font-family:var(--font-mono);" placeholder="- 1 <= n <= 10^4"></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Starter Python Code *</label>
+              <div id="sir-starter-editor" style="height:185px; border:1px solid var(--border); border-radius:8px; overflow:hidden; display:flex;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:14px;">Test Cases *</strong>
+                <span style="margin-left:8px; font-size:12px; color:var(--text-secondary);" id="tc-hint"></span>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-add-tc">+ Add Test Case</button>
+            </div>
+            <div id="tc-list"></div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+              <button type="submit" class="btn btn-primary" id="btn-save-question">Push Question to Portal</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="sir-tab-manage" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:18px;">All Questions</h2>
+            <button type="button" class="btn btn-sm" id="btn-reset-demo-data">Reset Demo Questions</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Difficulty</th>
+                  <th>Topic</th>
+                  <th>Mode</th>
+                  <th>Tests</th>
+                  <th>Submissions</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="manage-questions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sir-tab-submissions" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <h2 style="margin:0; font-size:18px;">Student Submissions</h2>
+            <select class="form-control" id="filter-sub-question" style="width:auto; min-width:200px;">
+              <option value="">All Questions</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Student</th>
+                  <th>Question</th>
+                  <th>Status</th>
+                  <th>Passed</th>
+                  <th>Runtime</th>
+                  <th>Submitted At</th>
+                  <th>Code</th>
+                </tr>
+              </thead>
+              <tbody id="sir-submissions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="code-modal">
+      <div class="modal-card">
+        <div class="pane-header" style="height:46px;">
+          <strong id="modal-title">Submission Code</strong>
+          <button type="button" class="btn btn-sm" id="btn-close-modal">&times;</button>
+        </div>
+        <div class="pane-body">
+          <pre class="code-block" id="modal-code"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pyodide (Real CPython 3 in Browser WebAssembly) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.28.2/full/pyodide.js"></script>
+
+  <script>
+    (function () {
+      /* ==================== STORAGE & SEED DATA ==================== */
+      const USERS = {
+        sir: { username: "admin", password: "admin123", displayName: "Sir (Admin)" },
+        student: { username: "abc", password: "abc123", displayName: "Student (abc)" }
+      };
+
+      const STORAGE_QUESTIONS = "pyarena_web_questions_v1";
+      const STORAGE_SUBMISSIONS = "pyarena_web_submissions_v1";
+      const STORAGE_SESSION = "pyarena_web_session_v1";
+
+      const SEED_QUESTIONS = [
+        {
+          id: 1,
+          title: "Two Sum",
+          difficulty: "Easy",
+          topic: "Arrays & Hashing",
+          description:
+            "Given a list of integers `nums` and an integer `target`, return the indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input has exactly one solution, and you may not use the same element twice.\n\nReturn the answer as a list `[i, j]`.",
+          examples_text:
+            "Example 1:\nInput: nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]\n\nExample 2:\nInput: nums = [3, 2, 4], target = 6\nOutput: [1, 2]",
+          constraints_text: "- 2 <= len(nums) <= 10^4\n- -10^9 <= nums[i] <= 10^9\n- Exactly one valid answer exists.",
+          eval_mode: "function",
+          entry_function: "two_sum",
+          starter_code: "def two_sum(nums, target):\n    # Write your Python solution here\n    seen = {}\n    for i, num in enumerate(nums):\n        pass\n",
+          test_cases: [
+            { input_data: "[2, 7, 11, 15], 9", expected_output: "[0, 1]", is_sample: true },
+            { input_data: "[3, 2, 4], 6", expected_output: "[1, 2]", is_sample: true },
+            { input_data: "[3, 3], 6", expected_output: "[0, 1]", is_sample: false },
+            { input_data: "[-1, -2, -3, -4, -5], -8", expected_output: "[2, 4]", is_sample: false }
+          ]
+        },
+        {
+          id: 2,
+          title: "Valid Palindrome",
+          difficulty: "Easy",
+          topic: "Strings",
+          description:
+            "A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.\n\nGiven a string `s`, return `True` if it is a palindrome, or `False` otherwise.",
+          examples_text:
+            'Example 1:\nInput: s = "A man, a plan, a canal: Panama"\nOutput: True\n\nExample 2:\nInput: s = "race a car"\nOutput: False',
+          constraints_text: "- 1 <= len(s) <= 2 * 10^5\n- s consists only of printable ASCII characters.",
+          eval_mode: "function",
+          entry_function: "is_palindrome",
+          starter_code: "def is_palindrome(s):\n    # Return True or False\n    pass\n",
+          test_cases: [
+            { input_data: '"A man, a plan, a canal: Panama"', expected_output: "True", is_sample: true },
+            { input_data: '"race a car"', expected_output: "False", is_sample: true },
+            { input_data: '" "', expected_output: "True", is_sample: false },
+            { input_data: '"0P"', expected_output: "False", is_sample: false }
+          ]
+        },
+        {
+          id: 3,
+          title: "Valid Parentheses",
+          difficulty: "Medium",
+          topic: "Stack",
+          description:
+            "Given a string `s` containing just the characters `'('`, `')'`, `'{'`, `'}'`, `'['` and `']'`, determine if the input string is valid.\n\n1. Open brackets must be closed by the same type of brackets.\n2. Open brackets must be closed in the correct order.",
+          examples_text: 'Example 1:\nInput: s = "()[]{}"\nOutput: True\n\nExample 2:\nInput: s = "(]"\nOutput: False',
+          constraints_text: "- 1 <= len(s) <= 10^4\n- s consists of parentheses only '()[]{}'.",
+          eval_mode: "function",
+          entry_function: "is_valid",
+          starter_code: "def is_valid(s):\n    # Use a stack to validate brackets\n    pass\n",
+          test_cases: [
+            { input_data: '"()[]{}"', expected_output: "True", is_sample: true },
+            { input_data: '"(]"', expected_output: "False", is_sample: true },
+            { input_data: '"{[()]}"', expected_output: "True", is_sample: false },
+            { input_data: '"((("', expected_output: "False", is_sample: false }
+          ]
+        },
+        {
+          id: 4,
+          title: "Sum of Even Numbers (Stdio)",
+          difficulty: "Easy",
+          topic: "Standard I/O",
+          description:
+            "Read an integer `n` from standard input, followed by `n` space-separated integers on the next line.\n\nPrint the sum of all even integers among those `n` numbers.",
+          examples_text: "Example 1:\nInput:\n5\n1 2 3 4 5\nOutput:\n6\n\nExample 2:\nInput:\n4\n7 9 11 13\nOutput:\n0",
+          constraints_text: "- 1 <= n <= 10^4\n- Read from standard input using input() and print the result.",
+          eval_mode: "stdin",
+          entry_function: "",
+          starter_code: "n = int(input().strip())\nnums = list(map(int, input().split()))\n# Print the sum of even numbers\n",
+          test_cases: [
+            { input_data: "5\n1 2 3 4 5", expected_output: "6", is_sample: true },
+            { input_data: "4\n7 9 11 13", expected_output: "0", is_sample: true },
+            { input_data: "6\n-2 4 5 8 -3 0", expected_output: "10", is_sample: false }
+          ]
+        }
+      ];
+
+      function getQuestions() {
+        const raw = localStorage.getItem(STORAGE_QUESTIONS);
+        if (!raw) {
+          localStorage.setItem(STORAGE_QUESTIONS, JSON.stringify(SEED_QUESTIONS));
+          return JSON.parse(JSON.stringify(SEED_QUESTIONS));
+        }
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return JSON.parse(JSON.stringify(SEED_QUESTIONS));
+        }
+      }
+
+      function saveQuestions(list) {
+        localStorage.setItem(STORAGE_QUESTIONS, JSON.stringify(list));
+      }
+
+      function getSubmissions() {
+        const raw = localStorage.getItem(STORAGE_SUBMISSIONS);
+        if (!raw) return [];
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSubmissions(list) {
+        localStorage.setItem(STORAGE_SUBMISSIONS, JSON.stringify(list));
+      }
+
+      function getSession() {
+        const raw = sessionStorage.getItem(STORAGE_SESSION);
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      function setSession(user) {
+        if (user) sessionStorage.setItem(STORAGE_SESSION, JSON.stringify(user));
+        else sessionStorage.removeItem(STORAGE_SESSION);
+      }
+
+      /* ==================== HELPERS & THEME ==================== */
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function diffBadgeClass(diff) {
+        if (diff === "Easy") return "badge-easy";
+        if (diff === "Medium") return "badge-medium";
+        return "badge-hard";
+      }
+
+      function nowTimestamp() {
+        return new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+      }
+
+      const savedTheme = localStorage.getItem("pyarena_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      function syncThemeButtons() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        document.querySelectorAll(".theme-toggle-btn").forEach((b) => {
+          b.textContent = cur === "dark" ? "Light Theme" : "Dark Theme";
+        });
+      }
+      syncThemeButtons();
+
+      document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") || "dark";
+          const next = cur === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem("pyarena_theme", next);
+          syncThemeButtons();
+        });
+      });
+
+      /* ==================== PYTHON CODE EDITOR ==================== */
+      const PY_KEYWORDS = new Set([
+        "False","None","True","and","as","assert","async","await","break","class",
+        "continue","def","del","elif","else","except","finally","for","from","global",
+        "if","import","in","is","lambda","nonlocal","not","or","pass","raise",
+        "return","try","while","with","yield"
+      ]);
+      const PY_BUILTINS = new Set([
+        "abs","all","any","bin","bool","chr","dict","divmod","enumerate","filter",
+        "float","format","frozenset","hex","input","int","isinstance","len","list",
+        "map","max","min","next","oct","ord","pow","print","range","repr","reversed",
+        "round","set","slice","sorted","str","sum","tuple","type","zip"
+      ]);
+      const TOKEN_REGEX =
+        /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[^\n]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+
+      function highlightPython(code) {
+        let out = "";
+        let lastIndex = 0;
+        TOKEN_REGEX.lastIndex = 0;
+        let match;
+        while ((match = TOKEN_REGEX.exec(code)) !== null) {
+          if (match.index > lastIndex) out += escapeHtml(code.slice(lastIndex, match.index));
+          const token = match[0];
+          const esc = escapeHtml(token);
+          if (token.startsWith("#")) out += `<span class="tok-com">${esc}</span>`;
+          else if (token.startsWith('"') || token.startsWith("'")) out += `<span class="tok-str">${esc}</span>`;
+          else if (/^\d/.test(token)) out += `<span class="tok-num">${esc}</span>`;
+          else if (PY_KEYWORDS.has(token)) out += `<span class="tok-kw">${esc}</span>`;
+          else if (PY_BUILTINS.has(token)) out += `<span class="tok-bi">${esc}</span>`;
+          else out += esc;
+          lastIndex = TOKEN_REGEX.lastIndex;
+        }
+        if (lastIndex < code.length) out += escapeHtml(code.slice(lastIndex));
+        if (code.endsWith("\n")) out += " ";
+        return out;
+      }
+
+      class PyEditor {
+        constructor(container, options = {}) {
+          this.onChange = options.onChange || null;
+          this.onRun = options.onRun || null;
+          container.innerHTML = `
+            <div class="py-editor-wrap">
+              <div class="py-gutter" aria-hidden="true">1</div>
+              <div class="py-editor-stage">
+                <pre class="py-highlight" aria-hidden="true"></pre>
+                <textarea class="py-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+              </div>
+            </div>`;
+          this.gutter = container.querySelector(".py-gutter");
+          this.highlightEl = container.querySelector(".py-highlight");
+          this.textarea = container.querySelector(".py-textarea");
+          this._bind();
+          this.setValue(options.value || "");
+        }
+        getValue() { return this.textarea.value; }
+        setValue(v) { this.textarea.value = v || ""; this._render(); }
+        _render() {
+          const code = this.textarea.value;
+          const lines = code.split("\n").length;
+          let g = "";
+          for (let i = 1; i <= lines; i++) g += i + (i < lines ? "\n" : "");
+          this.gutter.textContent = g;
+          this.highlightEl.innerHTML = highlightPython(code);
+        }
+        _syncScroll() {
+          this.highlightEl.scrollTop = this.textarea.scrollTop;
+          this.highlightEl.scrollLeft = this.textarea.scrollLeft;
+          this.gutter.scrollTop = this.textarea.scrollTop;
+        }
+        _bind() {
+          this.textarea.addEventListener("input", () => {
+            this._render();
+            if (this.onChange) this.onChange(this.textarea.value);
+          });
+          this.textarea.addEventListener("scroll", () => this._syncScroll());
+          this.textarea.addEventListener("keydown", (e) => {
+            const ta = this.textarea;
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              if (this.onRun) this.onRun();
+              return;
+            }
+            if (e.key === "Tab") {
+              e.preventDefault();
+              const start = ta.selectionStart, end = ta.selectionEnd, val = ta.value;
+              if (start === end && !e.shiftKey) {
+                ta.value = val.slice(0, start) + "    " + val.slice(end);
+                ta.selectionStart = ta.selectionEnd = start + 4;
+              } else {
+                const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+                const lineEndIdx = val.indexOf("\n", end);
+                const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+                const lines = val.slice(lineStart, blockEnd).split("\n");
+                let ds = 0, de = 0;
+                const next = e.shiftKey
+                  ? lines.map((l, i) => { const m = l.match(/^ {1,4}/); const r = m ? m[0].length : 0; if (i === 0) ds -= r; de -= r; return l.slice(r); })
+                  : lines.map((l, i) => { if (i === 0) ds += 4; de += 4; return "    " + l; });
+                ta.value = val.slice(0, lineStart) + next.join("\n") + val.slice(blockEnd);
+                ta.selectionStart = Math.max(lineStart, start + ds);
+                ta.selectionEnd = Math.max(ta.selectionStart, end + de);
+              }
+              this._render();
+              if (this.onChange) this.onChange(ta.value);
+              return;
+            }
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const start = ta.selectionStart, end = ta.selectionEnd, val = ta.value;
+              const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+              const before = val.slice(lineStart, start);
+              let indent = (before.match(/^\s*/) || [""])[0];
+              if (before.trimEnd().endsWith(":")) indent += "    ";
+              const ins = "\n" + indent;
+              ta.value = val.slice(0, start) + ins + val.slice(end);
+              ta.selectionStart = ta.selectionEnd = start + ins.length;
+              this._render();
+              this._syncScroll();
+              if (this.onChange) this.onChange(ta.value);
+            }
+          });
+        }
+      }
+
+      /* ==================== PYODIDE BROWSER PYTHON ENGINE ==================== */
+      let pyodideInstance = null;
+      let pyodidePromise = null;
+
+      async function ensurePyodide() {
+        const badge = document.getElementById("py-engine-status");
+        if (pyodideInstance) return pyodideInstance;
+        if (pyodidePromise) return pyodidePromise;
+
+        if (typeof loadPyodide !== "function") {
+          badge.textContent = "Python Engine: Offline";
+          badge.className = "badge badge-hard";
+          throw new Error(
+            "Pyodide CDN could not be loaded (check your internet connection). To run completely offline, start the local Flask server with 'python app.py'."
+          );
+        }
+
+        badge.textContent = "Loading Python 3...";
+        badge.className = "badge badge-medium";
+
+        pyodidePromise = loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.28.2/full/"
+        })
+          .then((py) => {
+            pyodideInstance = py;
+            badge.textContent = "Python 3 Ready";
+            badge.className = "badge badge-easy";
+            return py;
+          })
+          .catch((err) => {
+            pyodidePromise = null;
+            badge.textContent = "Python Engine Error";
+            badge.className = "badge badge-hard";
+            throw err;
+          });
+
+        return pyodidePromise;
+      }
+
+      const PY_RUNNER_HELPERS = `
+import ast, contextlib, io, json, sys, traceback
+
+def _pyarena_run_custom(code, stdin_text):
+    out_buf = io.StringIO()
+    err_buf = io.StringIO()
+    ns = {"__name__": "__main__"}
+    old_stdin = sys.stdin
+    sys.stdin = io.StringIO(stdin_text)
+    ok = True
+    try:
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            exec(compile(code, "solution.py", "exec"), ns)
+    except Exception:
+        ok = False
+        err_buf.write(traceback.format_exc())
+    finally:
+        sys.stdin = old_stdin
+    return json.dumps({
+        "status": "Executed" if ok else "Runtime Error",
+        "stdout": out_buf.getvalue()[:32768],
+        "stderr": err_buf.getvalue()[:32768]
+    })
+
+def _pyarena_eval_cases(code, eval_mode, entry_fn, cases_json):
+    cases = json.loads(cases_json)
+    results = []
+    passed_count = 0
+    overall_status = "Accepted"
+
+    for idx, tc in enumerate(cases):
+        inp = tc.get("input_data", "")
+        exp = tc.get("expected_output", "")
+        is_sample = bool(tc.get("is_sample", True))
+        out_buf = io.StringIO()
+        ns = {"__name__": "__solution__"}
+        tc_status = "Accepted"
+        passed = False
+        actual_display = ""
+        stderr = ""
+
+        if eval_mode == "stdin":
+            old_stdin = sys.stdin
+            sys.stdin = io.StringIO(inp)
+            err_buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                    exec(compile(code, "solution.py", "exec"), ns)
+                stdout_val = out_buf.getvalue()
+                actual_norm = stdout_val.replace("\\r\\n", "\\n").strip()
+                exp_norm = exp.replace("\\r\\n", "\\n").strip()
+                passed = (actual_norm == exp_norm)
+                tc_status = "Accepted" if passed else "Wrong Answer"
+                actual_display = actual_norm
+                stderr = err_buf.getvalue()
+            except Exception:
+                tc_status = "Runtime Error"
+                stderr = traceback.format_exc()
+            finally:
+                sys.stdin = old_stdin
+        else:
+            try:
+                with contextlib.redirect_stdout(out_buf):
+                    exec(compile(code, "solution.py", "exec"), ns)
+                    if entry_fn not in ns or not callable(ns[entry_fn]):
+                        raise NameError(f"Function '{entry_fn}' is not defined in your code.")
+                    ns["__target_fn__"] = ns[entry_fn]
+                    raw_args = inp.strip()
+                    call_expr = f"__target_fn__({raw_args})" if raw_args else "__target_fn__()"
+                    actual_val = eval(call_expr, ns)
+                actual_repr = repr(actual_val)
+                try:
+                    exp_val = ast.literal_eval(exp.strip())
+                    passed = (actual_val == exp_val)
+                except Exception:
+                    passed = (actual_repr.strip() == exp.strip())
+                tc_status = "Accepted" if passed else "Wrong Answer"
+                actual_display = actual_repr
+            except Exception:
+                tc_status = "Runtime Error"
+                stderr = traceback.format_exc()
+
+        if passed:
+            passed_count += 1
+        elif overall_status == "Accepted":
+            overall_status = tc_status
+
+        results.append({
+            "index": idx + 1,
+            "is_sample": is_sample,
+            "passed": passed,
+            "status": tc_status,
+            "input": inp if is_sample else "[Hidden Test Case]",
+            "expected": exp if is_sample else "[Hidden]",
+            "actual": actual_display if is_sample else ("[Hidden]" if passed else actual_display),
+            "stdout": out_buf.getvalue()[:16384] if is_sample else "",
+            "stderr": stderr[:16384],
+            "runtime_ms": 0
+        })
+
+    if not cases:
+        overall_status = "No Test Cases"
+
+    return json.dumps({
+        "status": overall_status,
+        "passed_count": passed_count,
+        "total_count": len(cases),
+        "results": results
+    })
+`;
+
+      let helpersLoaded = false;
+      async function getReadyPyodide() {
+        const py = await ensurePyodide();
+        if (!helpersLoaded) {
+          await py.runPythonAsync(PY_RUNNER_HELPERS);
+          helpersLoaded = true;
+        }
+        return py;
+      }
+
+      /* ==================== LOGIN CONTROLLER ==================== */
+      let selectedRole = "student";
+      const phase1 = document.getElementById("phase-1");
+      const phase2 = document.getElementById("phase-2");
+      const pill1 = document.getElementById("step-pill-1");
+      const pill2 = document.getElementById("step-pill-2");
+      const btnNext = document.getElementById("btn-next-phase");
+      const loginError = document.getElementById("login-error");
+      const loginUser = document.getElementById("login-username");
+      const loginPass = document.getElementById("login-password");
+
+      function selectRole(role) {
+        selectedRole = role;
+        document.querySelectorAll(".role-card").forEach((c) => c.classList.toggle("selected", c.dataset.role === role));
+        btnNext.textContent = role === "sir" ? "Continue as Sir \u2192" : "Continue as Student \u2192";
+      }
+
+      function goPhase2() {
+        phase1.style.display = "none";
+        phase2.style.display = "block";
+        pill1.classList.remove("active");
+        pill2.classList.add("active");
+        loginError.style.display = "none";
+        document.getElementById("selected-role-badge").textContent =
+          selectedRole === "sir" ? "Sir (Instructor) Portal" : "Student Portal";
+        document.getElementById("phase2-title").textContent =
+          selectedRole === "sir" ? "Sir Sign In" : "Student Sign In";
+        loginUser.placeholder = selectedRole === "sir" ? "e.g. admin" : "e.g. abc";
+        loginUser.focus();
+      }
+
+      function goPhase1() {
+        phase2.style.display = "none";
+        phase1.style.display = "block";
+        pill2.classList.remove("active");
+        pill1.classList.add("active");
+        loginError.style.display = "none";
+      }
+
+      document.querySelectorAll(".role-card").forEach((card) => {
+        card.addEventListener("click", () => selectRole(card.dataset.role));
+        card.addEventListener("dblclick", () => { selectRole(card.dataset.role); goPhase2(); });
+      });
+      btnNext.addEventListener("click", goPhase2);
+      document.getElementById("btn-back-phase").addEventListener("click", goPhase1);
+      document.getElementById("toggle-pwd").addEventListener("click", function () {
+        const isPwd = loginPass.type === "password";
+        loginPass.type = isPwd ? "text" : "password";
+        this.textContent = isPwd ? "Hide" : "Show";
+      });
+
+      phase2.addEventListener("submit", (e) => {
+        e.preventDefault();
+        loginError.style.display = "none";
+        const uname = loginUser.value.trim();
+        const pwd = loginPass.value;
+        const expected = USERS[selectedRole];
+        if (!expected || uname !== expected.username || pwd !== expected.password) {
+          loginError.textContent = "Invalid username or password for the selected portal.";
+          loginError.style.display = "block";
+          return;
+        }
+        setSession({ role: selectedRole, username: expected.username, displayName: expected.displayName });
+        loginPass.value = "";
+        routeApp();
+      });
+
+      document.querySelectorAll(".logout-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setSession(null);
+          goPhase1();
+          routeApp();
+        });
+      });
+
+      /* ==================== STUDENT WORKSPACE ==================== */
+      let studentInitialized = false;
+      let currentQuestion = null;
+      let studentEditor = null;
+
+      function initStudentOnce() {
+        if (studentInitialized) return;
+        studentInitialized = true;
+
+        studentEditor = new PyEditor(document.getElementById("student-editor-mount"), {
+          value: "",
+          onChange: (val) => {
+            if (currentQuestion) localStorage.setItem(`pyarena_web_draft_${currentQuestion.id}`, val);
+          },
+          onRun: () => runSampleCases()
+        });
+
+        // Splitters
+        const splitMain = document.getElementById("split-main");
+        const paneLeft = document.getElementById("pane-left");
+        const resizerV = document.getElementById("resizer-v");
+        const paneRight = document.getElementById("pane-right");
+        const paneRightTop = document.getElementById("pane-right-top");
+        const resizerH = document.getElementById("resizer-h");
+
+        resizerV.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const sx = e.clientX, sw = paneLeft.getBoundingClientRect().width, tw = splitMain.getBoundingClientRect().width;
+          function mm(ev) { paneLeft.style.width = `${Math.min(70, Math.max(25, ((sw + ev.clientX - sx) / tw) * 100))}%`; }
+          function mu() { window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); }
+          window.addEventListener("mousemove", mm); window.addEventListener("mouseup", mu);
+        });
+
+        resizerH.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const sy = e.clientY, sh = paneRightTop.getBoundingClientRect().height, th = paneRight.getBoundingClientRect().height;
+          function mm(ev) { paneRightTop.style.height = `${Math.min(78, Math.max(25, ((sh + ev.clientY - sy) / th) * 100))}%`; }
+          function mu() { window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); }
+          window.addEventListener("mousemove", mm); window.addEventListener("mouseup", mu);
+        });
+
+        document.querySelectorAll("[data-left-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.leftTab;
+            document.querySelectorAll("[data-left-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+            document.getElementById("left-tab-description").style.display = tab === "description" ? "block" : "none";
+            document.getElementById("left-tab-submissions").style.display = tab === "submissions" ? "block" : "none";
+            if (tab === "submissions" && currentQuestion) renderStudentSubmissions(currentQuestion.id);
+          });
+        });
+
+        document.querySelectorAll("[data-out-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => switchOutTab(btn.dataset.outTab));
+        });
+
+        const drawerBackdrop = document.getElementById("drawer-backdrop");
+        const drawerPanel = document.getElementById("drawer-panel");
+        document.getElementById("btn-open-drawer").addEventListener("click", () => {
+          drawerBackdrop.classList.add("open");
+          drawerPanel.classList.add("open");
+          renderDrawerList();
+        });
+        function closeDrawer() {
+          drawerBackdrop.classList.remove("open");
+          drawerPanel.classList.remove("open");
+        }
+        document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+        drawerBackdrop.addEventListener("click", closeDrawer);
+        document.getElementById("drawer-search").addEventListener("input", renderDrawerList);
+
+        document.getElementById("btn-run-code").addEventListener("click", runSampleCases);
+        document.getElementById("btn-submit-code").addEventListener("click", submitSolution);
+        document.getElementById("btn-run-custom").addEventListener("click", runCustomConsole);
+        document.getElementById("btn-reset-code").addEventListener("click", () => {
+          if (!currentQuestion) return;
+          localStorage.removeItem(`pyarena_web_draft_${currentQuestion.id}`);
+          studentEditor.setValue(currentQuestion.starter_code);
+        });
+        document.getElementById("btn-prev-q").addEventListener("click", () => {
+          const qs = getQuestions();
+          if (!qs.length || !currentQuestion) return;
+          const idx = qs.findIndex((x) => x.id === currentQuestion.id);
+          loadStudentQuestion(qs[(idx - 1 + qs.length) % qs.length].id);
+        });
+        document.getElementById("btn-next-q").addEventListener("click", () => {
+          const qs = getQuestions();
+          if (!qs.length || !currentQuestion) return;
+          const idx = qs.findIndex((x) => x.id === currentQuestion.id);
+          loadStudentQuestion(qs[(idx + 1) % qs.length].id);
+        });
+      }
+
+      function switchOutTab(tab) {
+        document.querySelectorAll("[data-out-tab]").forEach((b) => b.classList.toggle("active", b.dataset.outTab === tab));
+        document.getElementById("out-tab-result").style.display = tab === "result" ? "block" : "none";
+        document.getElementById("out-tab-samples").style.display = tab === "samples" ? "block" : "none";
+        document.getElementById("out-tab-console").style.display = tab === "console" ? "block" : "none";
+      }
+
+      function getQuestionStatusForStudent(qid) {
+        const subs = getSubmissions().filter((s) => s.question_id === qid && s.username === "abc");
+        if (subs.some((s) => s.status === "Accepted")) return "Solved";
+        if (subs.length > 0) return "Attempted";
+        return "Unsolved";
+      }
+
+      function updateProgressBadge() {
+        const qs = getQuestions();
+        const solved = qs.filter((q) => getQuestionStatusForStudent(q.id) === "Solved").length;
+        document.getElementById("progress-badge").textContent = `Solved ${solved} / ${qs.length}`;
+      }
+
+      function renderDrawerList() {
+        const qs = getQuestions();
+        const search = document.getElementById("drawer-search").value.trim().toLowerCase();
+        const filtered = qs.filter(
+          (q) => q.title.toLowerCase().includes(search) || q.topic.toLowerCase().includes(search) || q.difficulty.toLowerCase().includes(search)
+        );
+        const listEl = document.getElementById("drawer-list");
+        if (!filtered.length) {
+          listEl.innerHTML = `<div style="color:var(--text-muted); padding:12px;">No matching questions found.</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const st = getQuestionStatusForStudent(item.id);
+            const active = currentQuestion && currentQuestion.id === item.id;
+            const stColor = st === "Solved" ? "var(--green)" : st === "Attempted" ? "var(--amber)" : "var(--text-muted)";
+            return `
+              <button type="button" class="problem-list-item ${active ? "active" : ""}" data-qid="${item.id}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                  <strong style="font-size:13.5px;">${item.id}. ${escapeHtml(item.title)}</strong>
+                  <span class="badge ${diffBadgeClass(item.difficulty)}">${escapeHtml(item.difficulty)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+                  <span>${escapeHtml(item.topic)}</span>
+                  <span style="color:${stColor}; font-weight:600;">${st}</span>
+                </div>
+              </button>`;
+          })
+          .join("");
+        listEl.querySelectorAll(".problem-list-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("drawer-backdrop").classList.remove("open");
+            document.getElementById("drawer-panel").classList.remove("open");
+            loadStudentQuestion(Number(btn.dataset.qid));
+          });
+        });
+      }
+
+      function loadStudentQuestion(qid) {
+        const qs = getQuestions();
+        updateProgressBadge();
+        if (!qs.length) {
+          document.getElementById("prob-title").textContent = "No questions available yet";
+          document.getElementById("prob-desc").textContent = "Ask Sir to push Python questions from the Sir portal.";
+          return;
+        }
+        const q = qs.find((x) => x.id === qid) || qs[0];
+        currentQuestion = q;
+        localStorage.setItem("pyarena_web_last_qid", String(q.id));
+
+        const st = getQuestionStatusForStudent(q.id);
+        const stEl = document.getElementById("prob-status");
+        stEl.textContent = st;
+        stEl.className = "badge " + (st === "Solved" ? "badge-easy" : st === "Attempted" ? "badge-medium" : "badge-neutral");
+
+        document.getElementById("prob-title").textContent = `${q.id}. ${q.title}`;
+        const diffEl = document.getElementById("prob-diff");
+        diffEl.textContent = q.difficulty;
+        diffEl.className = `badge ${diffBadgeClass(q.difficulty)}`;
+        document.getElementById("prob-topic").textContent = q.topic;
+        document.getElementById("problem-mode-badge").textContent =
+          q.eval_mode === "function" ? `Function: ${q.entry_function}()` : "Standard I/O";
+
+        const fnBadge = document.getElementById("entry-fn-badge");
+        if (q.eval_mode === "function" && q.entry_function) {
+          fnBadge.style.display = "inline-flex";
+          fnBadge.textContent = `def ${q.entry_function}(...)`;
+        } else {
+          fnBadge.style.display = "none";
+        }
+
+        document.getElementById("prob-desc").innerHTML = escapeHtml(q.description).replace(/`([^`]+)`/g, "<code>$1</code>");
+        const exWrap = document.getElementById("prob-examples-wrap");
+        exWrap.style.display = q.examples_text && q.examples_text.trim() ? "block" : "none";
+        document.getElementById("prob-examples").textContent = q.examples_text || "";
+        const conWrap = document.getElementById("prob-constraints-wrap");
+        conWrap.style.display = q.constraints_text && q.constraints_text.trim() ? "block" : "none";
+        document.getElementById("prob-constraints").textContent = q.constraints_text || "";
+
+        const draft = localStorage.getItem(`pyarena_web_draft_${q.id}`);
+        studentEditor.setValue(draft !== null ? draft : q.starter_code);
+
+        const sampleCases = (q.test_cases || []).filter((t) => t.is_sample);
+        document.getElementById("sample-cases-view").innerHTML = sampleCases.length
+          ? sampleCases.map((tc, i) => `
+              <div class="io-box">
+                <div class="io-label">Sample Case ${i + 1} — Input</div>
+                <pre class="io-pre">${escapeHtml(tc.input_data || "(empty)")}</pre>
+                <div class="io-label" style="margin-top:8px;">Expected Output</div>
+                <pre class="io-pre">${escapeHtml(tc.expected_output)}</pre>
+              </div>`).join("")
+          : `<div style="color:var(--text-muted);">No sample cases configured.</div>`;
+
+        document.getElementById("out-tab-result").innerHTML = `
+          <div style="color:var(--text-muted); font-size:13px;">
+            Click <strong>Run</strong> (or <code>Ctrl+Enter</code>) to test ${sampleCases.length} sample case(s), or <strong>Submit</strong> to evaluate all ${(q.test_cases || []).length} test case(s).
+          </div>`;
+        document.getElementById("out-runtime-label").textContent = "Ready";
+        if (document.getElementById("left-tab-submissions").style.display !== "none") {
+          renderStudentSubmissions(q.id);
+        }
+        renderDrawerList();
+      }
+
+      function renderTestResult(data, isSubmission) {
+        const container = document.getElementById("out-tab-result");
+        const results = data.results || [];
+        const isOk = data.status === "Accepted";
+        const bannerCls = isOk ? "verdict-accepted" : "verdict-error";
+        document.getElementById("out-runtime-label").textContent = `${data.runtime_ms} ms`;
+
+        let html = `
+          <div class="verdict-banner ${bannerCls}">
+            <div>
+              <strong style="font-size:15px;">${escapeHtml(data.status)}</strong>
+              <span style="margin-left:8px; font-size:12.5px; opacity:0.9;">
+                ${data.passed_count} / ${data.total_count} test cases passed ${isSubmission ? "(Submitted)" : "(Sample Run)"}
+              </span>
+            </div>
+            <span style="font-size:12px; font-weight:600;">${data.runtime_ms} ms</span>
+          </div>`;
+
+        if (results.length > 0) {
+          html += `<div class="case-pills">` + results.map((r, i) => `
+            <button type="button" class="case-pill ${i === 0 ? "active" : ""}" data-idx="${i}">
+              <span class="${r.passed ? "dot-pass" : "dot-fail"}"></span>
+              Case ${r.index}${r.is_sample ? "" : " (Hidden)"}
+            </button>`).join("") + `</div><div id="result-case-detail"></div>`;
+        }
+        container.innerHTML = html;
+
+        function showDetail(idx) {
+          container.querySelectorAll(".case-pill").forEach((b) => b.classList.toggle("active", Number(b.dataset.idx) === idx));
+          const r = results[idx];
+          if (!r) return;
+          let d = `
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; font-size:12.5px;">
+              <span class="badge ${r.passed ? "badge-easy" : "badge-hard"}">${escapeHtml(r.status)}</span>
+            </div>
+            <div class="io-box"><div class="io-label">Input</div><pre class="io-pre">${escapeHtml(r.input || "(empty)")}</pre></div>`;
+          if (r.stdout) d += `<div class="io-box"><div class="io-label">Stdout</div><pre class="io-pre">${escapeHtml(r.stdout)}</pre></div>`;
+          if (r.stderr) {
+            d += `<div class="io-box" style="border-color:rgba(239,68,68,0.4);"><div class="io-label" style="color:var(--red);">Error / Traceback</div><pre class="io-pre" style="color:var(--red);">${escapeHtml(r.stderr)}</pre></div>`;
+          } else {
+            d += `<div class="grid-2">
+              <div class="io-box"><div class="io-label">Your Output</div><pre class="io-pre">${escapeHtml(r.actual)}</pre></div>
+              <div class="io-box"><div class="io-label">Expected Output</div><pre class="io-pre">${escapeHtml(r.expected)}</pre></div>
+            </div>`;
+          }
+          document.getElementById("result-case-detail").innerHTML = d;
+        }
+        container.querySelectorAll(".case-pill").forEach((b) => b.addEventListener("click", () => showDetail(Number(b.dataset.idx))));
+        if (results.length > 0) showDetail(0);
+      }
+
+      async function evaluateCasesInBrowser(cases) {
+        const py = await getReadyPyodide();
+        py.globals.set("_pa_code", studentEditor.getValue());
+        py.globals.set("_pa_mode", currentQuestion.eval_mode);
+        py.globals.set("_pa_fn", currentQuestion.entry_function || "");
+        py.globals.set("_pa_cases", JSON.stringify(cases));
+        const t0 = performance.now();
+        const raw = await py.runPythonAsync("_pyarena_eval_cases(_pa_code, _pa_mode, _pa_fn, _pa_cases)");
+        const ms = Math.round(performance.now() - t0);
+        const parsed = JSON.parse(raw);
+        parsed.runtime_ms = ms;
+        return parsed;
+      }
+
+      async function runSampleCases() {
+        if (!currentQuestion) return;
+        const btnRun = document.getElementById("btn-run-code"), btnSub = document.getElementById("btn-submit-code");
+        btnRun.disabled = btnSub.disabled = true;
+        btnRun.textContent = "Running...";
+        switchOutTab("result");
+        document.getElementById("out-tab-result").innerHTML = `<div style="color:var(--text-secondary);">Running sample test cases in Python 3...</div>`;
+        try {
+          const allCases = currentQuestion.test_cases || [];
+          const samples = allCases.filter((t) => t.is_sample);
+          const targetCases = samples.length ? samples : allCases.slice(0, 2);
+          const res = await evaluateCasesInBrowser(targetCases);
+          renderTestResult(res, false);
+        } catch (err) {
+          document.getElementById("out-tab-result").innerHTML = `<div class="alert alert-error">${escapeHtml(err.message || String(err))}</div>`;
+        } finally {
+          btnRun.disabled = btnSub.disabled = false;
+          btnRun.innerHTML = "&#9654; Run";
+        }
+      }
+
+      async function submitSolution() {
+        if (!currentQuestion) return;
+        const btnRun = document.getElementById("btn-run-code"), btnSub = document.getElementById("btn-submit-code");
+        btnRun.disabled = btnSub.disabled = true;
+        btnSub.textContent = "Judging...";
+        switchOutTab("result");
+        document.getElementById("out-tab-result").innerHTML = `<div style="color:var(--text-secondary);">Evaluating all test cases...</div>`;
+        try {
+          const res = await evaluateCasesInBrowser(currentQuestion.test_cases || []);
+          const subs = getSubmissions();
+          const newSub = {
+            id: subs.length ? Math.max(...subs.map((s) => s.id)) + 1 : 1,
+            question_id: currentQuestion.id,
+            question_title: currentQuestion.title,
+            username: "abc",
+            code: studentEditor.getValue(),
+            status: res.status,
+            passed_count: res.passed_count,
+            total_count: res.total_count,
+            runtime_ms: res.runtime_ms,
+            created_at: nowTimestamp()
+          };
+          subs.unshift(newSub);
+          saveSubmissions(subs);
+          renderTestResult(res, true);
+          updateProgressBadge();
+          const st = getQuestionStatusForStudent(currentQuestion.id);
+          const stEl = document.getElementById("prob-status");
+          stEl.textContent = st;
+          stEl.className = "badge " + (st === "Solved" ? "badge-easy" : st === "Attempted" ? "badge-medium" : "badge-neutral");
+          if (document.getElementById("left-tab-submissions").style.display !== "none") {
+            renderStudentSubmissions(currentQuestion.id);
+          }
+        } catch (err) {
+          document.getElementById("out-tab-result").innerHTML = `<div class="alert alert-error">${escapeHtml(err.message || String(err))}</div>`;
+        } finally {
+          btnRun.disabled = btnSub.disabled = false;
+          btnSub.textContent = "Submit";
+        }
+      }
+
+      async function runCustomConsole() {
+        const outEl = document.getElementById("custom-console-output");
+        outEl.innerHTML = `<div style="color:var(--text-secondary);">Executing script...</div>`;
+        try {
+          const py = await getReadyPyodide();
+          py.globals.set("_pa_code", studentEditor.getValue());
+          py.globals.set("_pa_stdin", document.getElementById("custom-stdin").value);
+          const t0 = performance.now();
+          const raw = await py.runPythonAsync("_pyarena_run_custom(_pa_code, _pa_stdin)");
+          const ms = Math.round(performance.now() - t0);
+          const data = JSON.parse(raw);
+          document.getElementById("out-runtime-label").textContent = `${ms} ms`;
+          outEl.innerHTML = `
+            <div class="io-box">
+              <div class="io-label">Status: ${escapeHtml(data.status)} (${ms} ms)</div>
+              <pre class="io-pre">${escapeHtml(data.stdout || "(no stdout)")}</pre>
+            </div>
+            ${data.stderr ? `<div class="io-box" style="border-color:rgba(239,68,68,0.4);"><div class="io-label" style="color:var(--red);">Stderr</div><pre class="io-pre" style="color:var(--red);">${escapeHtml(data.stderr)}</pre></div>` : ""}`;
+        } catch (err) {
+          outEl.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message || String(err))}</div>`;
+        }
+      }
+
+      function renderStudentSubmissions(qid) {
+        const subs = getSubmissions().filter((s) => s.question_id === qid && s.username === "abc");
+        const listEl = document.getElementById("submissions-list");
+        if (!subs.length) {
+          listEl.innerHTML = `<div style="color:var(--text-muted);">No submissions yet for this problem.</div>`;
+          return;
+        }
+        listEl.innerHTML = subs.map((s) => `
+          <div class="io-box" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge ${s.status === "Accepted" ? "badge-easy" : "badge-hard"}">${escapeHtml(s.status)}</span>
+              <span style="margin-left:8px; font-size:12.5px; color:var(--text-secondary);">${s.passed_count}/${s.total_count} passed &bull; ${s.runtime_ms} ms</span>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${escapeHtml(s.created_at)}</div>
+            </div>
+            <button type="button" class="btn btn-sm load-sub-btn" data-sid="${s.id}">Load Code</button>
+          </div>`).join("");
+        listEl.querySelectorAll(".load-sub-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const found = subs.find((x) => x.id === Number(b.dataset.sid));
+            if (found) {
+              studentEditor.setValue(found.code);
+              localStorage.setItem(`pyarena_web_draft_${qid}`, found.code);
+            }
+          });
+        });
+      }
+
+      /* ==================== SIR CONSOLE ==================== */
+      let sirInitialized = false;
+      let sirStarterEditor = null;
+      const DEFAULT_FN_STARTER = "def solve(nums):\n    # Write your Python solution here\n    pass\n";
+      const DEFAULT_STDIN_STARTER = "data = input().strip()\n# Print your output\n";
+
+      function initSirOnce() {
+        if (sirInitialized) return;
+        sirInitialized = true;
+
+        sirStarterEditor = new PyEditor(document.getElementById("sir-starter-editor"), { value: DEFAULT_FN_STARTER });
+        const evalModeSel = document.getElementById("q-eval-mode");
+        const entryFnGroup = document.getElementById("entry-fn-group");
+        const tcHint = document.getElementById("tc-hint");
+        const tcList = document.getElementById("tc-list");
+        const pushAlert = document.getElementById("push-alert");
+
+        function updateEvalUI() {
+          const isFn = evalModeSel.value === "function";
+          entryFnGroup.style.display = isFn ? "block" : "none";
+          tcHint.innerHTML = isFn
+            ? "Function mode: Input is Python arguments (e.g. <code>[1, 2], 3</code>) and Expected is Python value (e.g. <code>[0, 1]</code>)."
+            : "Standard I/O mode: Input is passed to <code>stdin</code> and Expected matches <code>stdout</code>.";
+        }
+        evalModeSel.addEventListener("change", () => {
+          updateEvalUI();
+          if (!document.getElementById("q-edit-id").value) {
+            const cur = sirStarterEditor.getValue().trim();
+            if (cur === DEFAULT_FN_STARTER.trim() || cur === DEFAULT_STDIN_STARTER.trim() || !cur) {
+              sirStarterEditor.setValue(evalModeSel.value === "function" ? DEFAULT_FN_STARTER : DEFAULT_STDIN_STARTER);
+            }
+          }
+        });
+        updateEvalUI();
+
+        function addTcRow(inp = "", exp = "", isSample = true) {
+          const row = document.createElement("div");
+          row.className = "tc-row";
+          row.innerHTML = `
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">Input</label>
+                <textarea class="form-control tc-input" style="min-height:60px; font-family:var(--font-mono);" placeholder="Arguments or stdin">${escapeHtml(inp)}</textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">Expected Output *</label>
+                <textarea class="form-control tc-expected" style="min-height:60px; font-family:var(--font-mono);" placeholder="Expected return value or stdout">${escapeHtml(exp)}</textarea>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-secondary); cursor:pointer;">
+                <input type="checkbox" class="tc-sample" ${isSample ? "checked" : ""} />
+                Sample Test Case (visible to students during Run)
+              </label>
+              <button type="button" class="btn btn-sm btn-danger btn-remove-tc">Remove</button>
+            </div>`;
+          row.querySelector(".btn-remove-tc").addEventListener("click", () => {
+            if (tcList.children.length > 1) row.remove();
+            else showSirAlert("At least one test case is required.", "error");
+          });
+          tcList.appendChild(row);
+        }
+
+        function showSirAlert(msg, type = "success") {
+          pushAlert.textContent = msg;
+          pushAlert.className = "alert " + (type === "error" ? "alert-error" : "alert-success");
+          pushAlert.style.display = "block";
+        }
+
+        function resetSirForm() {
+          document.getElementById("q-edit-id").value = "";
+          document.getElementById("form-heading").textContent = "Push New Python Question";
+          document.getElementById("btn-save-question").textContent = "Push Question to Portal";
+          document.getElementById("btn-cancel-edit").style.display = "none";
+          document.getElementById("q-title").value = "";
+          document.getElementById("q-difficulty").value = "Easy";
+          document.getElementById("q-topic").value = "Python";
+          evalModeSel.value = "function";
+          document.getElementById("q-entry-fn").value = "solve";
+          document.getElementById("q-desc").value = "";
+          document.getElementById("q-examples").value = "";
+          document.getElementById("q-constraints").value = "";
+          sirStarterEditor.setValue(DEFAULT_FN_STARTER);
+          updateEvalUI();
+          tcList.innerHTML = "";
+          addTcRow("", "", true);
+          addTcRow("", "", false);
+        }
+
+        document.getElementById("btn-add-tc").addEventListener("click", () => addTcRow("", "", false));
+        document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+          pushAlert.style.display = "none";
+          resetSirForm();
+        });
+
+        document.querySelectorAll("[data-sir-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => switchSirTab(btn.dataset.sirTab));
+        });
+
+        function switchSirTab(tab) {
+          document.querySelectorAll("[data-sir-tab]").forEach((b) => b.classList.toggle("active", b.dataset.sirTab === tab));
+          document.getElementById("sir-tab-push").style.display = tab === "push" ? "block" : "none";
+          document.getElementById("sir-tab-manage").style.display = tab === "manage" ? "block" : "none";
+          document.getElementById("sir-tab-submissions").style.display = tab === "submissions" ? "block" : "none";
+          if (tab === "manage") renderManageTable();
+          if (tab === "submissions") { populateSubFilter(); renderSirSubmissions(); }
+        }
+
+        document.getElementById("question-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          pushAlert.style.display = "none";
+          const title = document.getElementById("q-title").value.trim();
+          const difficulty = document.getElementById("q-difficulty").value;
+          const topic = document.getElementById("q-topic").value.trim() || "Python";
+          const eval_mode = evalModeSel.value;
+          const entry_function = eval_mode === "function" ? document.getElementById("q-entry-fn").value.trim() : "";
+          const description = document.getElementById("q-desc").value.trim();
+          const examples_text = document.getElementById("q-examples").value.trim();
+          const constraints_text = document.getElementById("q-constraints").value.trim();
+          const starter_code = sirStarterEditor.getValue();
+          const test_cases = Array.from(tcList.querySelectorAll(".tc-row")).map((r) => ({
+            input_data: r.querySelector(".tc-input").value,
+            expected_output: r.querySelector(".tc-expected").value,
+            is_sample: r.querySelector(".tc-sample").checked
+          }));
+
+          if (!title || !description || !starter_code.trim()) {
+            return showSirAlert("Title, problem statement, and starter code are required.", "error");
+          }
+          if (eval_mode === "function" && !entry_function) {
+            return showSirAlert("Entry function name is required in Function mode.", "error");
+          }
+          if (test_cases.some((tc) => !tc.expected_output.trim())) {
+            return showSirAlert("Every test case must have an expected output.", "error");
+          }
+
+          const qs = getQuestions();
+          const editId = document.getElementById("q-edit-id").value;
+          if (editId) {
+            const idx = qs.findIndex((x) => x.id === Number(editId));
+            if (idx !== -1) {
+              qs[idx] = { ...qs[idx], title, difficulty, topic, eval_mode, entry_function, description, examples_text, constraints_text, starter_code, test_cases };
+              saveQuestions(qs);
+              showSirAlert("Question updated successfully!", "success");
+            }
+          } else {
+            const nextId = qs.length ? Math.max(...qs.map((x) => x.id)) + 1 : 1;
+            qs.push({ id: nextId, title, difficulty, topic, eval_mode, entry_function, description, examples_text, constraints_text, starter_code, test_cases });
+            saveQuestions(qs);
+            showSirAlert("Question pushed to Student portal!", "success");
+          }
+          resetSirForm();
+        });
+
+        function renderManageTable() {
+          const qs = getQuestions();
+          const subs = getSubmissions();
+          const tbody = document.getElementById("manage-questions-body");
+          if (!qs.length) {
+            tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">No questions pushed yet.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = qs.map((q) => {
+            const qSubs = subs.filter((s) => s.question_id === q.id);
+            const acc = qSubs.filter((s) => s.status === "Accepted").length;
+            return `
+              <tr>
+                <td>${q.id}</td>
+                <td><strong>${escapeHtml(q.title)}</strong></td>
+                <td><span class="badge ${diffBadgeClass(q.difficulty)}">${escapeHtml(q.difficulty)}</span></td>
+                <td>${escapeHtml(q.topic)}</td>
+                <td>${q.eval_mode === "function" ? `fn: ${escapeHtml(q.entry_function)}()` : "stdin"}</td>
+                <td>${(q.test_cases || []).length}</td>
+                <td>${acc} / ${qSubs.length}</td>
+                <td style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-edit-q" data-qid="${q.id}">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger btn-del-q" data-qid="${q.id}">Delete</button>
+                </td>
+              </tr>`;
+          }).join("");
+
+          tbody.querySelectorAll(".btn-edit-q").forEach((b) => {
+            b.addEventListener("click", () => {
+              const q = getQuestions().find((x) => x.id === Number(b.dataset.qid));
+              if (!q) return;
+              document.getElementById("q-edit-id").value = String(q.id);
+              document.getElementById("form-heading").textContent = `Edit Question #${q.id}: ${q.title}`;
+              document.getElementById("btn-save-question").textContent = "Update Question";
+              document.getElementById("btn-cancel-edit").style.display = "inline-flex";
+              document.getElementById("q-title").value = q.title;
+              document.getElementById("q-difficulty").value = q.difficulty;
+              document.getElementById("q-topic").value = q.topic;
+              evalModeSel.value = q.eval_mode;
+              document.getElementById("q-entry-fn").value = q.entry_function || "";
+              document.getElementById("q-desc").value = q.description;
+              document.getElementById("q-examples").value = q.examples_text || "";
+              document.getElementById("q-constraints").value = q.constraints_text || "";
+              sirStarterEditor.setValue(q.starter_code || "");
+              updateEvalUI();
+              tcList.innerHTML = "";
+              (q.test_cases || []).forEach((tc) => addTcRow(tc.input_data, tc.expected_output, tc.is_sample));
+              pushAlert.style.display = "none";
+              switchSirTab("push");
+            });
+          });
+
+          tbody.querySelectorAll(".btn-del-q").forEach((b) => {
+            b.addEventListener("click", () => {
+              const qid = Number(b.dataset.qid);
+              if (!confirm(`Delete Question #${qid}?`)) return;
+              saveQuestions(getQuestions().filter((x) => x.id !== qid));
+              renderManageTable();
+            });
+          });
+        }
+
+        document.getElementById("btn-reset-demo-data").addEventListener("click", () => {
+          if (!confirm("Restore default 4 Python questions? (Submissions stay intact.)")) return;
+          saveQuestions(JSON.parse(JSON.stringify(SEED_QUESTIONS)));
+          renderManageTable();
+        });
+
+        function populateSubFilter() {
+          const sel = document.getElementById("filter-sub-question");
+          const cur = sel.value;
+          sel.innerHTML = `<option value="">All Questions</option>` + getQuestions().map((q) => `<option value="${q.id}">${q.id}. ${escapeHtml(q.title)}</option>`).join("");
+          sel.value = cur;
+        }
+
+        function renderSirSubmissions() {
+          const qid = document.getElementById("filter-sub-question").value;
+          let subs = getSubmissions();
+          if (qid) subs = subs.filter((s) => s.question_id === Number(qid));
+          const tbody = document.getElementById("sir-submissions-body");
+          if (!subs.length) {
+            tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">No student submissions yet.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = subs.map((s) => `
+            <tr>
+              <td>${s.id}</td>
+              <td><strong>${escapeHtml(s.username)}</strong></td>
+              <td>${escapeHtml(s.question_title)}</td>
+              <td><span class="badge ${s.status === "Accepted" ? "badge-easy" : "badge-hard"}">${escapeHtml(s.status)}</span></td>
+              <td>${s.passed_count} / ${s.total_count}</td>
+              <td>${s.runtime_ms} ms</td>
+              <td style="font-size:12px; color:var(--text-secondary);">${escapeHtml(s.created_at)}</td>
+              <td><button type="button" class="btn btn-sm btn-view-code" data-sid="${s.id}">View Code</button></td>
+            </tr>`).join("");
+          tbody.querySelectorAll(".btn-view-code").forEach((b) => {
+            b.addEventListener("click", () => {
+              const sub = subs.find((x) => x.id === Number(b.dataset.sid));
+              if (!sub) return;
+              document.getElementById("modal-title").textContent = `${sub.username} — ${sub.question_title} (${sub.status})`;
+              document.getElementById("modal-code").textContent = sub.code;
+              document.getElementById("code-modal").classList.add("open");
+            });
+          });
+        }
+
+        document.getElementById("filter-sub-question").addEventListener("change", renderSirSubmissions);
+        document.getElementById("btn-close-modal").addEventListener("click", () => document.getElementById("code-modal").classList.remove("open"));
+        document.getElementById("code-modal").addEventListener("click", (e) => {
+          if (e.target.id === "code-modal") document.getElementById("code-modal").classList.remove("open");
+        });
+
+        resetSirForm();
+      }
+
+      /* ==================== ROUTER ==================== */
+      function routeApp() {
+        const user = getSession();
+        document.getElementById("view-login").style.display = "none";
+        document.getElementById("view-student").style.display = "none";
+        document.getElementById("view-sir").style.display = "none";
+
+        if (!user) {
+          document.getElementById("view-login").style.display = "flex";
+          return;
+        }
+        if (user.role === "sir") {
+          document.getElementById("view-sir").style.display = "block";
+          document.getElementById("sir-username-label").textContent = user.username;
+          initSirOnce();
+        } else {
+          document.getElementById("view-student").style.display = "flex";
+          document.getElementById("stu-username-label").textContent = user.username;
+          initStudentOnce();
+          const lastId = Number(localStorage.getItem("pyarena_web_last_qid"));
+          loadStudentQuestion(lastId || 1);
+          // Warm up Pyodide in background if online
+          ensurePyodide().catch(() => {});
+        }
+      }
+
+      routeApp();
+    })();
+  </script>
+</body>
+</html>

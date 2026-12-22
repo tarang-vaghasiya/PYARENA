@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyArena — Student Workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="workspace-root">
+    <!-- Top Navbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-logo">Py</div>
+          <span>PyArena</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-open-drawer">
+          &#9776; Problems
+        </button>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn btn-sm" id="btn-prev-q" title="Previous Problem">&lsaquo;</button>
+          <button type="button" class="btn btn-sm" id="btn-next-q" title="Next Problem">&rsaquo;</button>
+        </div>
+        <span class="badge badge-neutral" id="progress-badge">Solved 0 / 0</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-sm" id="btn-theme-toggle" title="Toggle Light/Dark Theme">Theme</button>
+        <div class="user-pill">
+          <span class="user-dot"></span>
+          <span>{{ user.username }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace: Left Problem Statement | Right (Upper IDE + Lower Output) -->
+    <main class="split-main" id="split-main">
+      <!-- LEFT PANE: Problem Statement -->
+      <section class="pane-left" id="pane-left">
+        <div class="pane-header">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-left-tab="description">Description</button>
+            <button type="button" class="tab-btn" data-left-tab="submissions">Submissions</button>
+          </div>
+          <span class="badge badge-neutral" id="problem-mode-badge">Python 3</span>
+        </div>
+
+        <div class="pane-body" id="left-tab-description">
+          <div class="problem-title-row">
+            <h2 class="problem-title" id="prob-title">Loading problem...</h2>
+            <span class="badge badge-easy" id="prob-diff">Easy</span>
+          </div>
+          <div class="problem-meta">
+            <span class="badge badge-neutral" id="prob-topic">Python</span>
+            <span class="badge badge-accent" id="prob-status">Unsolved</span>
+          </div>
+
+          <div class="problem-section">
+            <h4>Problem Statement</h4>
+            <div class="problem-prose" id="prob-desc"></div>
+          </div>
+
+          <div class="problem-section" id="prob-examples-wrap">
+            <h4>Examples</h4>
+            <pre class="code-block" id="prob-examples"></pre>
+          </div>
+
+          <div class="problem-section" id="prob-constraints-wrap">
+            <h4>Constraints</h4>
+            <pre class="code-block" id="prob-constraints"></pre>
+          </div>
+        </div>
+
+        <div class="pane-body" id="left-tab-submissions" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-size:14px;">Your Submissions for This Problem</strong>
+            <button type="button" class="btn btn-sm" id="btn-refresh-subs">Refresh</button>
+          </div>
+          <div id="submissions-list"></div>
+        </div>
+      </section>
+
+      <div class="resizer-v" id="resizer-v" title="Drag to resize"></div>
+
+      <!-- RIGHT PANE: Upper IDE + Lower Output Area -->
+      <section class="pane-right" id="pane-right">
+        <!-- RIGHT UPPER: Python IDE -->
+        <div class="pane-right-top" id="pane-right-top">
+          <div class="pane-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:13px;">Python 3 IDE</strong>
+              <span class="badge badge-neutral" id="entry-fn-badge" style="display:none;"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-sm" id="btn-reset-code" title="Reset to starter code">Reset</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-run-code" title="Ctrl + Enter">&#9654; Run</button>
+              <button type="button" class="btn btn-sm btn-success" id="btn-submit-code">Submit</button>
+            </div>
+          </div>
+          <div id="editor-mount" style="flex:1; min-height:0; display:flex;"></div>
+        </div>
+
+        <div class="resizer-h" id="resizer-h" title="Drag to resize"></div>
+
+        <!-- RIGHT LOWER: Output Area -->
+        <div class="pane-right-bottom" id="pane-right-bottom">
+          <div class="pane-header">
+            <div class="tabs">
+              <button type="button" class="tab-btn active" data-out-tab="result">Test Result</button>
+              <button type="button" class="tab-btn" data-out-tab="samples">Sample Cases</button>
+              <button type="button" class="tab-btn" data-out-tab="console">Custom Console</button>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);" id="out-runtime-label">Ready</span>
+          </div>
+
+          <div class="pane-body" id="out-tab-result">
+            <div style="color:var(--text-muted); font-size:13px;">
+              Click <strong>Run</strong> (or press <code>Ctrl+Enter</code>) to test against sample cases, or <strong>Submit</strong> to evaluate all test cases.
+            </div>
+          </div>
+
+          <div class="pane-body" id="out-tab-samples" style="display:none;">
+            <div id="sample-cases-view"></div>
+          </div>
+
+          <div class="pane-body" id="out-tab-console" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="custom-stdin">Custom Standard Input (stdin)</label>
+              <textarea class="form-control" id="custom-stdin" style="min-height:66px; font-family:var(--font-mono);" placeholder="Enter stdin lines here (optional)..."></textarea>
+            </div>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-run-custom">Run Script with Custom Input</button>
+            </div>
+            <div id="custom-console-output"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Problems Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer-panel" id="drawer-panel">
+    <div class="pane-header" style="height:50px;">
+      <strong>Python Problems</strong>
+      <button type="button" class="btn btn-sm" id="btn-close-drawer">&times;</button>
+    </div>
+    <div style="padding:10px 12px; border-bottom:1px solid var(--border);">
+      <input type="text" class="form-control" id="drawer-search" placeholder="Search questions..." />
+    </div>
+    <div class="pane-body" id="drawer-list" style="padding:12px;"></div>
+  </aside>
+
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyArena — Sir Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-logo">Py</div>
+        <span>PyArena</span>
+      </div>
+      <span class="badge badge-accent">Sir Console</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn btn-sm" id="btn-theme-toggle">Theme</button>
+      <div class="user-pill">
+        <span class="user-dot"></span>
+        <span>{{ user.username }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+    </div>
+  </header>
+
+  <main class="sir-container">
+    <div class="sir-tabs">
+      <button type="button" class="sir-tab active" data-sir-tab="push">Push Question</button>
+      <button type="button" class="sir-tab" data-sir-tab="manage">Manage Questions</button>
+      <button type="button" class="sir-tab" data-sir-tab="submissions">Student Submissions</button>
+    </div>
+
+    <!-- TAB 1: Push / Edit Question -->
+    <section id="sir-tab-push">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="margin:0; font-size:18px;" id="form-heading">Push New Python Question</h2>
+            <p style="margin:4px 0 0; color:var(--text-secondary); font-size:13px;">
+              Questions pushed here appear immediately in the Student portal.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-cancel-edit" style="display:none;">Cancel Edit &amp; Create New</button>
+        </div>
+
+        <div id="push-alert" class="alert" style="display:none;"></div>
+
+        <form id="question-form">
+          <input type="hidden" id="q-edit-id" value="" />
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="q-title">Question Title *</label>
+              <input class="form-control" type="text" id="q-title" placeholder="e.g. Reverse Linked List or Two Sum" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-difficulty">Difficulty *</label>
+              <select class="form-control" id="q-difficulty">
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-topic">Topic / Tag</label>
+              <input class="form-control" type="text" id="q-topic" value="Python" placeholder="e.g. Lists, Strings, DP" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="q-eval-mode">Evaluation Mode *</label>
+              <select class="form-control" id="q-eval-mode">
+                <option value="function">Function Return Mode (LeetCode style)</option>
+                <option value="stdin">Standard I/O Mode (input() / print())</option>
+              </select>
+            </div>
+            <div class="form-group" id="entry-fn-group">
+              <label class="form-label" for="q-entry-fn">Entry Function Name *</label>
+              <input class="form-control" type="text" id="q-entry-fn" value="solve" placeholder="e.g. solve or two_sum" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="q-desc">Problem Statement *</label>
+            <textarea class="form-control" id="q-desc" style="min-height:110px;" placeholder="Describe the Python problem clearly. You can use `backticks` for inline code." required></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="q-examples">Examples (shown on left pane)</label>
+              <textarea class="form-control" id="q-examples" style="min-height:95px; font-family:var(--font-mono);" placeholder="Example 1:&#10;Input: nums = [1, 2, 3]&#10;Output: 6"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-constraints">Constraints</label>
+              <textarea class="form-control" id="q-constraints" style="min-height:95px; font-family:var(--font-mono);" placeholder="- 1 <= len(nums) <= 10^4"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Starter Python Code *</label>
+            <div id="sir-starter-editor" style="height:190px; border:1px solid var(--border); border-radius:8px; overflow:hidden; display:flex;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px;">
+            <div>
+              <strong style="font-size:14px;">Test Cases *</strong>
+              <span style="margin-left:8px; font-size:12px; color:var(--text-secondary);" id="tc-hint">
+                In Function mode, Input is comma-separated Python arguments (e.g. <code>[1, 2], 3</code>) and Expected is a Python value (e.g. <code>[0, 1]</code>).
+              </span>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-add-tc">+ Add Test Case</button>
+          </div>
+
+          <div id="tc-list"></div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+            <button type="submit" class="btn btn-primary" id="btn-save-question">Push Question to Portal</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: Manage Questions -->
+    <section id="sir-tab-manage" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:18px;">All Questions</h2>
+          <button type="button" class="btn btn-sm" id="btn-refresh-questions">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Topic</th>
+                <th>Mode</th>
+                <th>Tests</th>
+                <th>Submissions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="manage-questions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Student Submissions -->
+    <section id="sir-tab-submissions" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <h2 style="margin:0; font-size:18px;">Student Submissions</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select class="form-control" id="filter-sub-question" style="width:auto; min-width:200px;">
+              <option value="">All Questions</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-refresh-all-subs">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Question</th>
+                <th>Status</th>
+                <th>Passed</th>
+                <th>Runtime</th>
+                <th>Submitted At</th>
+                <th>Code</th>
+              </tr>
+            </thead>
+            <tbody id="sir-submissions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Code Inspection Modal -->
+  <div class="modal-backdrop" id="code-modal">
+    <div class="modal-card">
+      <div class="pane-header" style="height:46px;">
+        <strong id="modal-title">Submission Code</strong>
+        <button type="button" class="btn btn-sm" id="btn-close-modal">&times;</button>
+      </div>
+      <div class="pane-body">
+        <pre class="code-block" id="modal-code"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/sir.js') }}"></script>
+</body>
+</html>

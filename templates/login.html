@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyArena — Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand">
+          <div class="brand-logo">Py</div>
+          <span>PyArena</span>
+        </div>
+        <div class="step-indicator">
+          <span class="step-pill active" id="step-pill-1">1. Role</span>
+          <span>&rarr;</span>
+          <span class="step-pill" id="step-pill-2">2. Sign In</span>
+        </div>
+      </div>
+
+      <!-- Phase 1: Choose Role -->
+      <div id="phase-1">
+        <h1 class="login-title">Choose your portal</h1>
+        <p class="login-subtitle">Select whether you are signing in as a Student or as Sir (Instructor).</p>
+
+        <div class="role-grid">
+          <button type="button" class="role-card selected" data-role="student" id="card-student">
+            <div class="role-icon">&#128187;</div>
+            <div class="role-name">Student</div>
+            <div class="role-desc">Solve Python challenges, run tests, and submit code.</div>
+          </button>
+
+          <button type="button" class="role-card" data-role="sir" id="card-sir">
+            <div class="role-icon">&#127891;</div>
+            <div class="role-name">Sir (Instructor)</div>
+            <div class="role-desc">Push new Python questions, manage test cases, review submissions.</div>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width:100%; padding:10px 14px;" id="btn-next-phase">
+          Continue as Student &rarr;
+        </button>
+      </div>
+
+      <!-- Phase 2: Enter Credentials -->
+      <form id="phase-2" style="display:none;" autocomplete="off">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <span class="badge badge-accent" id="selected-role-badge">Student Portal</span>
+          <button type="button" class="btn btn-sm" id="btn-back-phase">&larr; Change Role</button>
+        </div>
+
+        <h1 class="login-title" id="phase2-title">Student Sign In</h1>
+        <p class="login-subtitle">Enter your portal username and password to continue.</p>
+
+        <div id="login-error" class="alert alert-error" style="display:none;"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-control" type="text" id="username" name="username" placeholder="Enter username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrap">
+            <input class="form-control" type="password" id="password" name="password" placeholder="Enter password" required />
+            <button type="button" class="password-toggle" id="toggle-pwd">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px 14px; margin-top:6px;" id="btn-login-submit">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("pyarena_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      let selectedRole = "student";
+      const phase1 = document.getElementById("phase-1");
+      const phase2 = document.getElementById("phase-2");
+      const pill1 = document.getElementById("step-pill-1");
+      const pill2 = document.getElementById("step-pill-2");
+      const btnNext = document.getElementById("btn-next-phase");
+      const btnBack = document.getElementById("btn-back-phase");
+      const roleCards = document.querySelectorAll(".role-card");
+      const roleBadge = document.getElementById("selected-role-badge");
+      const phase2Title = document.getElementById("phase2-title");
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const errorBox = document.getElementById("login-error");
+      const submitBtn = document.getElementById("btn-login-submit");
+
+      function selectRole(role) {
+        selectedRole = role;
+        roleCards.forEach((c) => {
+          c.classList.toggle("selected", c.dataset.role === role);
+        });
+        btnNext.textContent = role === "sir" ? "Continue as Sir \u2192" : "Continue as Student \u2192";
+      }
+
+      roleCards.forEach((card) => {
+        card.addEventListener("click", () => selectRole(card.dataset.role));
+        card.addEventListener("dblclick", () => {
+          selectRole(card.dataset.role);
+          goToPhase2();
+        });
+      });
+
+      function goToPhase2() {
+        phase1.style.display = "none";
+        phase2.style.display = "block";
+        pill1.classList.remove("active");
+        pill2.classList.add("active");
+        errorBox.style.display = "none";
+        roleBadge.textContent = selectedRole === "sir" ? "Sir (Instructor) Portal" : "Student Portal";
+        phase2Title.textContent = selectedRole === "sir" ? "Sir Sign In" : "Student Sign In";
+        usernameInput.placeholder = selectedRole === "sir" ? "e.g. admin" : "e.g. abc";
+        usernameInput.focus();
+      }
+
+      function goToPhase1() {
+        phase2.style.display = "none";
+        phase1.style.display = "block";
+        pill2.classList.remove("active");
+        pill1.classList.add("active");
+        errorBox.style.display = "none";
+      }
+
+      btnNext.addEventListener("click", goToPhase2);
+      btnBack.addEventListener("click", goToPhase1);
+
+      document.getElementById("toggle-pwd").addEventListener("click", function () {
+        const isPwd = passwordInput.type === "password";
+        passwordInput.type = isPwd ? "text" : "password";
+        this.textContent = isPwd ? "Hide" : "Show";
+      });
+
+      phase2.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              role: selectedRole,
+              username: usernameInput.value.trim(),
+              password: passwordInput.value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errorBox.textContent = data.error || "Login failed.";
+            errorBox.style.display = "block";
+          } else {
+            window.location.href = data.redirect;
+          }
+        } catch (err) {
+          errorBox.textContent = "Network error while signing in.";
+          errorBox.style.display = "block";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
